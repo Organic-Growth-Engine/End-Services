@@ -3,9 +3,11 @@ import subprocess
 from pathlib import Path
 
 import uvicorn
+from httpx import HTTPStatusError, Response
 
 import gateway
 from gateway.client import get_http_client
+from gateway.shapes.facebook import FPost
 
 logger = logging.getLogger(__name__)
 
@@ -30,5 +32,20 @@ def health():
     return response
 
 
-def post():
-    return {"posting": "healthy"}
+def post(data: FPost):
+    if data.media and data.link:
+        return Response(
+            status_code=400,
+            json={
+                "status": "fail",
+                "error": "media and link can't be provided at sametime",
+            },
+        )
+    response = get_http_client().post(f"{URL}:{PORT}/publish", json=data)
+    response = response.json()
+    if response.status_code == 200:
+        response["status"] = "success"
+    else:
+        response["status"] = "fail"
+    logger.debug(f"post endpoint {data=} {response=}")
+    return response
