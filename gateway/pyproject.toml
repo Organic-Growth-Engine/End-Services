@@ -84,7 +84,7 @@ dependencies = [
 ]
 
 [project.scripts]
-gateway = "gateway:main"
+gateway = "gateway.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]

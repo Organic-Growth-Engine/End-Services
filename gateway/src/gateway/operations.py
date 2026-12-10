@@ -2,16 +2,17 @@ import importlib
 import pkgutil
 from enum import Enum, nonmember
 from types import ModuleType
-from typing import Dict
+from typing import Dict, List
 
 from fastapi import APIRouter, HTTPException
 
 from gateway import adapters
+from gateway.shapes.svc import Svc
 
 router = APIRouter()
 
 
-def load_adapters() -> Dict[str, ModuleType]:
+def load_adapters() -> Dict[str, Svc]:
     registry = {}
 
     for adapter in pkgutil.walk_packages(adapters.__path__, f"{adapters.__name__}."):
@@ -28,7 +29,7 @@ def load_adapters() -> Dict[str, ModuleType]:
     return registry
 
 
-ADAPTERS = load_adapters()
+ADAPTERS: Dict[str, Svc] = load_adapters()
 
 
 class Platform(Enum):
@@ -40,7 +41,7 @@ class Platform(Enum):
     Youtube = "youtube"
 
     @property
-    def adapter(self) -> ModuleType:
+    def adapter(self) -> Svc:
         try:
             return ADAPTERS[self.value]
         except KeyError:
