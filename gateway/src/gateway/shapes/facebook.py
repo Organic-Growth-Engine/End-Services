@@ -1,10 +1,10 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
 
 class BaseMediaType(BaseModel):
-    url: str
+    url: HttpUrl
 
 
 class ImageType(BaseMediaType):

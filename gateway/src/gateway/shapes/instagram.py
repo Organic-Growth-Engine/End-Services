@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
 
 class UserTag(BaseModel):
@@ -19,7 +19,7 @@ class MediaTypeEnum(Enum):
 
 
 class BaseType(BaseModel):
-    url: str
+    url: HttpUrl
     user_tags: list[UserTag]
 
 
@@ -36,7 +36,7 @@ class VideoType(BaseType):
 class ReelType(BaseType):
     type: Literal["REELS"]
     thumb_offset: int
-    cover_url: str
+    cover_url: HttpUrl
     share_to_feed: bool
     audio_name: str
 

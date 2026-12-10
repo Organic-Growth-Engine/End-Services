@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
 
 class MediaType(Enum):
@@ -11,7 +11,7 @@ class MediaType(Enum):
 
 class Media(BaseModel):
     type: MediaType
-    url: str
+    url: HttpUrl
     alt_text: str
 
 
