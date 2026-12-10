@@ -2,8 +2,6 @@ import logging
 import subprocess
 from pathlib import Path
 
-import uvicorn
-
 import gateway
 from gateway.client import get_http_client
 from gateway.shapes.x import XPost

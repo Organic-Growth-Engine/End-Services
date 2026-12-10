@@ -2,8 +2,6 @@ import importlib
 import logging
 import pkgutil
 import threading
-import time
-from typing import Generator
 
 from gateway import adapters
 

@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import List, Literal
 
 from pydantic import BaseModel
 
@@ -23,10 +22,10 @@ class Thread(BaseModel):
 
 class XPost(BaseModel):
     text: str
-    media: List[Media]
+    media: list[Media]
     made_with_ai: bool
     paid_partnership: bool
-    thread: List[Thread]
+    thread: list[Thread]
     allow_url: bool
     """ TODO: Implement following params later
     "poll": {

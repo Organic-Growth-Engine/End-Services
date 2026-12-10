@@ -1,8 +1,6 @@
 import importlib
 import pkgutil
-from enum import Enum, nonmember
-from types import ModuleType
-from typing import Dict, List
+from enum import Enum
 
 from fastapi import APIRouter, HTTPException
 
@@ -15,7 +13,7 @@ from gateway.shapes.x import XPost
 router = APIRouter()
 
 
-def load_adapters() -> Dict[str, Svc]:
+def load_adapters() -> dict[str, Svc]:
     registry = {}
 
     for adapter in pkgutil.walk_packages(adapters.__path__, f"{adapters.__name__}."):
@@ -32,7 +30,7 @@ def load_adapters() -> Dict[str, Svc]:
     return registry
 
 
-ADAPTERS: Dict[str, Svc] = load_adapters()
+ADAPTERS: dict[str, Svc] = load_adapters()
 
 
 class Platform(Enum):

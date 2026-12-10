@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import List, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -20,7 +20,7 @@ class MediaTypeEnum(Enum):
 
 class BaseType(BaseModel):
     url: str
-    user_tags: List[UserTag]
+    user_tags: list[UserTag]
 
 
 class ImageType(BaseType):
@@ -48,7 +48,7 @@ class StoryType(BaseType):
 class IPost(BaseModel):
     caption: str
     location_id: str
-    collaborators: List[str]
-    media: List[
+    collaborators: list[str]
+    media: list[
         ImageType | VideoType | ReelType | StoryType
     ]  # Hoping this will be hetrogenous collection

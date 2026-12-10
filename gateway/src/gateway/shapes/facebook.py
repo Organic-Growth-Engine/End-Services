@@ -1,4 +1,4 @@
-from typing import List, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -35,4 +35,4 @@ class FPost(BaseModel):
     message: str
     link: str | None
     place_id: str | None
-    media: List[StoryVideoType | ReelType | VideoType | ImageType]
+    media: list[StoryVideoType | ReelType | VideoType | ImageType]

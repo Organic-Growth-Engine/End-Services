@@ -2,8 +2,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-import uvicorn
-from httpx import HTTPStatusError, Response
+from httpx import Response
 
 import gateway
 from gateway.client import get_http_client
