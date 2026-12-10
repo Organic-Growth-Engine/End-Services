@@ -6,8 +6,11 @@ import uvicorn
 
 import gateway
 from gateway.client import get_http_client
+from gateway.shapes.instagram import Post
 
 logger = logging.getLogger(__name__)
+
+URL = "http://127.0.0.1"
 PORT = "8002"
 
 
@@ -22,9 +25,18 @@ def runner():
 
 
 def health():
-    response = get_http_client().get("http://127.0.0.1:8001/health")
-    return response.json()
+    response = get_http_client().get(f"{URL}:{PORT}/health")
+    response = response.json()
+    logger.debug(f"health endpoint {response=}")
+    return response
 
 
-def post():
-    return {"posting": "healthy"}
+def post(data: Post):
+    response = get_http_client().post(f"{URL}://127.0.0.1:{PORT}/publish", json=data)
+    response = response.json()
+    if response.status_code == 200:
+        response["status"] = "success"
+    else:
+        response["status"] = "fail"
+    logger.debug(f"post endpoint {data=} {response=}")
+    return response

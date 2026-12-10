@@ -10,6 +10,7 @@ from gateway.shapes.x import Post
 
 logger = logging.getLogger(__name__)
 
+URL = "http://127.0.0.1"
 PORT = "8001"
 
 
@@ -22,14 +23,18 @@ def runner():
 
 
 def health():
-    response = get_http_client().get(f"http://127.0.0.1:{PORT}/health")
+    response = get_http_client().get(f"{URL}:{PORT}/health")
     response = response.json()
     logger.debug(f"health endpoint {response=}")
     return response
 
 
 def post(data: Post):
-    response = get_http_client().post(f"http://127.0.0.1:{PORT}/publish", json=data)
+    response = get_http_client().post(f"{URL}://127.0.0.1:{PORT}/publish", json=data)
     response = response.json()
+    if response.status_code == 200:
+        response["status"] = "success"
+    else:
+        response["status"] = "fail"
     logger.debug(f"post endpoint {data=} {response=}")
     return response

@@ -1,0 +1,52 @@
+from enum import Enum
+from typing import List, Literal
+
+from pydantic import BaseModel
+
+
+class UserTag(BaseModel):
+    username: str
+    x: int
+    y: int
+
+
+class MediaTypeEnum(Enum):
+    Image = "IMAGE"
+    Video = "VIDEO"
+    Reels = "REELS"
+    Story_Image = "STORY_IMAGE"
+    Story_Video = "STORY_VIDEO"
+
+
+class BaseType(BaseModel):
+    url: str
+    user_tags: List[UserTag]
+
+
+class ImageType(BaseType):
+    type: Literal["IMAGE"]
+    alt_text: str
+
+
+class VideoType(BaseType):
+    type: Literal["VIDEO"]
+    thumb_offset: int
+
+
+class ReelType(BaseType):
+    type: Literal["REELS"]
+    thumb_offset: int
+    cover_url: str
+    share_to_feed: bool
+    audio_name: str
+
+
+class StoryType(BaseType):
+    type: Literal["STORY_VIDEO", "STORY_IMAGE"]
+
+
+class Post(BaseModel):
+    caption: str
+    location_id: str
+    collaborators: List[str]
+    media: List[ImageType | VideoType | ReelType | StoryType] # Hoping this will be hetrogenous collection
