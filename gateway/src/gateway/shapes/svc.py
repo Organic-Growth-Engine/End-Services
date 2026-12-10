@@ -1,9 +1,12 @@
 from types import ModuleType
 
+from gateway.shapes.instagram import IPost
+from gateway.shapes.x import XPost
+
 
 class Svc(ModuleType):
     def health(self):
         """Returns service health"""
 
-    def post(self):
+    def post(self, data: XPost | IPost):
         """Post the entity via service"""

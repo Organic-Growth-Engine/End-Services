@@ -8,6 +8,8 @@ import gateway
 from gateway.client import get_http_client
 
 logger = logging.getLogger(__name__)
+
+URL = "http://127.0.0.1"
 PORT = "8003"
 
 
@@ -22,8 +24,10 @@ def runner():
 
 
 def health():
-    response = get_http_client().get("http://127.0.0.1:8002/health")
-    return response.json()
+    response = get_http_client().get(f"{URL}:{PORT}/health")
+    response = response.json()
+    logger.debug(f"health endpoint {response=}")
+    return response
 
 
 def post():

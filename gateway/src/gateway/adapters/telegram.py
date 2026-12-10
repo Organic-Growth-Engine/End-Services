@@ -9,6 +9,7 @@ from gateway.client import get_http_client
 
 logger = logging.getLogger(__name__)
 
+URL = "http://127.0.0.1"
 PORT = "8004"
 
 
@@ -23,7 +24,7 @@ def runnerr():
 
 
 def health():
-    response = get_http_client().get("http://127.0.0.1:8003/health")
+    response = get_http_client().get(f"{URL}:{PORT}health")
     return response.json()
 
 

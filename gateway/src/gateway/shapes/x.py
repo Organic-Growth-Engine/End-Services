@@ -21,7 +21,7 @@ class Thread(BaseModel):
     media: Media | None
 
 
-class Post(BaseModel):
+class XPost(BaseModel):
     text: str
     media: List[Media]
     made_with_ai: bool

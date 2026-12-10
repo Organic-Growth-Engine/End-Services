@@ -45,8 +45,10 @@ class StoryType(BaseType):
     type: Literal["STORY_VIDEO", "STORY_IMAGE"]
 
 
-class Post(BaseModel):
+class IPost(BaseModel):
     caption: str
     location_id: str
     collaborators: List[str]
-    media: List[ImageType | VideoType | ReelType | StoryType] # Hoping this will be hetrogenous collection
+    media: List[
+        ImageType | VideoType | ReelType | StoryType
+    ]  # Hoping this will be hetrogenous collection

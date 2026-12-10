@@ -7,7 +7,9 @@ from typing import Dict, List
 from fastapi import APIRouter, HTTPException
 
 from gateway import adapters
+from gateway.shapes.instagram import IPost
 from gateway.shapes.svc import Svc
+from gateway.shapes.x import XPost
 
 router = APIRouter()
 
@@ -53,6 +55,19 @@ async def health(platform: Platform):
     return platform.adapter.health()
 
 
-@router.post("/post/{platform}")
-async def post(platform: Platform):
-    return platform.adapter.post()
+@router.get("/platform")
+async def get_platform():
+    platforms = set()
+    for platform in Platform.__members__:
+        platforms.add(platform)
+    return platforms
+
+
+@router.post("/post/instagram")
+async def instagram_post(data: IPost):
+    return Platform.Instagram.adapter.post(data)
+
+
+@router.post("/post/x")
+async def x_post(data: XPost):
+    return Platform.X.adapter.post(data)

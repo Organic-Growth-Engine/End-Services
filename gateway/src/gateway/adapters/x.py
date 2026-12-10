@@ -6,7 +6,7 @@ import uvicorn
 
 import gateway
 from gateway.client import get_http_client
-from gateway.shapes.x import Post
+from gateway.shapes.x import XPost
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ def health():
     return response
 
 
-def post(data: Post):
+def post(data: XPost):
     response = get_http_client().post(f"{URL}://127.0.0.1:{PORT}/publish", json=data)
     response = response.json()
     if response.status_code == 200:
