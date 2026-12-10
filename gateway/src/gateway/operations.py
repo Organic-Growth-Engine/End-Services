@@ -35,12 +35,12 @@ ADAPTERS: Dict[str, Svc] = load_adapters()
 
 
 class Platform(Enum):
-    Discord = "discord"
+    # Discord = "discord"
     Instagram = "instagram"
     X = "x"
-    Telegram = "telegram"
+    # Telegram = "telegram"
     Facebook = "facebook"
-    Youtube = "youtube"
+    # Youtube = "youtube"
 
     @property
     def adapter(self) -> Svc:
