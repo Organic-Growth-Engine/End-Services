@@ -7,6 +7,7 @@ from typing import Dict, List
 from fastapi import APIRouter, HTTPException
 
 from gateway import adapters
+from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
 from gateway.shapes.svc import Svc
 from gateway.shapes.x import XPost
@@ -71,3 +72,8 @@ async def instagram_post(data: IPost):
 @router.post("/post/x")
 async def x_post(data: XPost):
     return Platform.X.adapter.post(data)
+
+
+@router.post("/post/facebook")
+async def facebook_post(data: FPost):
+    return Platform.Instagram.adapter.post(data)
