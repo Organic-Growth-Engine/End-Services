@@ -1,8 +1,9 @@
-"""Telegram bot that broadcasts posts to every configured channel."""
-
 import json
 import logging
+from contextlib import asynccontextmanager
 
+import uvicorn
+from fastapi import FastAPI
 from telegram import Message, Update
 from telegram.constants import ParseMode
 from telegram.ext import (
@@ -14,6 +15,7 @@ from telegram.ext import (
 )
 
 from config import BOT_TOKEN, CHAT_IDS, OWNER_USER_ID
+from routes import router
 from worker import broadcast_post
 
 logger = logging.getLogger(__name__)
@@ -157,25 +159,7 @@ async def save_payload(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await message.reply_text("Payload saved. Send /broadcast to publish it.")
 
 
-def main() -> int:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-    )
-
-    missing = [
-        name
-        for name, value in (
-            ("BOT_TOKEN", BOT_TOKEN),
-            ("CHAT_IDS", CHAT_IDS),
-        )
-        if not value
-    ]
-    if missing:
-        raise SystemExit(
-            f"Missing required environment variables: {', '.join(missing)}"
-        )
-
+def create_bot_application() -> Application:
     allowed_chat = filters.ChatType.PRIVATE
     if OWNER_USER_ID is None:
         logger.warning(
@@ -205,10 +189,59 @@ def main() -> int:
     application.add_handler(
         MessageHandler(allowed_chat & ~filters.COMMAND, save_payload)
     )
+    return application
 
-    application.run_polling()
-    return 0
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    bot_app: Application | None = None
+    if BOT_TOKEN:
+        bot_app = create_bot_application()
+        await bot_app.initialize()
+        await bot_app.start()
+        await bot_app.updater.start_polling(allowed_updates=Update.ALL_TYPES)
+        logger.info("Telegram bot polling started.")
+    else:
+        logger.warning("BOT_TOKEN is not set; Telegram bot polling is disabled.")
+
+    try:
+        yield
+    finally:
+        if bot_app is not None:
+            await bot_app.updater.stop()
+            await bot_app.stop()
+            await bot_app.shutdown()
+
+
+app = FastAPI(
+    title="Telegram Publishing Service",
+    version="0.1.0",
+    description="Publishes posts to Telegram channels via bot commands and HTTP API.",
+    lifespan=lifespan,
+)
+
+app.include_router(router)
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    missing = [
+        name
+        for name, value in (("BOT_TOKEN", BOT_TOKEN), ("CHAT_IDS", CHAT_IDS))
+        if not value
+    ]
+    if missing:
+        logger.warning(
+            "Missing environment variables: %s. HTTP server will start, but service may not be ready.",
+            ", ".join(missing),
+        )
+
+    uvicorn.run(app, host="0.0.0.0", port=8003)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
