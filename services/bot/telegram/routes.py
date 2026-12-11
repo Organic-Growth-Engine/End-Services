@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 from telegram import Bot
 
 import config
@@ -23,7 +24,7 @@ def _normalize_chat(chat: int | str) -> int | str:
 
 
 @router.get("/health", tags=["service"])
-async def health() -> dict[str, object]:
+async def health() -> JSONResponse:
     checks: dict[str, object] = {}
     missing = []
     if not config.BOT_TOKEN:
@@ -32,12 +33,15 @@ async def health() -> dict[str, object]:
         missing.append("CHAT_IDS")
     checks["config"] = {"ok": not missing, "missing": missing}
     if missing:
-        return {
-            "status": "error",
-            "ready": False,
-            "service": "telegram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "telegram",
+                "checks": checks,
+            },
+        )
 
     try:
         async with Bot(config.BOT_TOKEN) as bot:
@@ -47,20 +51,26 @@ async def health() -> dict[str, object]:
             "bot_id": me.id,
             "username": me.username,
         }
-        return {
-            "status": "ok",
-            "ready": True,
-            "service": "telegram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok",
+                "ready": True,
+                "service": "telegram",
+                "checks": checks,
+            },
+        )
     except Exception as exc:
         checks["api"] = {"ok": False, "error": str(exc)}
-        return {
-            "status": "error",
-            "ready": False,
-            "service": "telegram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "telegram",
+                "checks": checks,
+            },
+        )
 
 
 @router.post("/publish", response_model=PublishResult, tags=["publishing"])

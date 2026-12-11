@@ -460,7 +460,7 @@ def test_health_not_ready_when_config_missing(client, monkeypatch):
     monkeypatch.setattr(config, "ACCESS_TOKEN", "")
     monkeypatch.setattr(config, "ACCESS_TOKEN_SECRET", "")
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == 503
     body = response.json()
     assert body["status"] == "error"
     assert body["ready"] is False
@@ -476,7 +476,7 @@ def test_health_not_ready_when_api_fails(client, x):
         json={"title": "Unauthorized", "detail": "Bad token"},
     )
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == 503
     body = response.json()
     assert body["status"] == "error"
     assert body["ready"] is False

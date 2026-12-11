@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 import config
 from instagram_client import InstagramClient
@@ -32,7 +33,7 @@ Publisher = Annotated[InstagramPublisher, Depends(get_publisher)]
 
 
 @router.get("/health", tags=["service"])
-async def health() -> dict[str, object]:
+async def health() -> JSONResponse:
     checks: dict[str, object] = {}
     missing = [
         name
@@ -44,12 +45,15 @@ async def health() -> dict[str, object]:
     ]
     checks["config"] = {"ok": not missing, "missing": missing}
     if missing:
-        return {
-            "status": "error",
-            "ready": False,
-            "service": "instagram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "instagram",
+                "checks": checks,
+            },
+        )
 
     try:
         async with InstagramClient(
@@ -60,20 +64,26 @@ async def health() -> dict[str, object]:
         ) as client:
             account = await client.get_account()
         checks["api"] = {"ok": True, "user_id": account.get("id")}
-        return {
-            "status": "ok",
-            "ready": True,
-            "service": "instagram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok",
+                "ready": True,
+                "service": "instagram",
+                "checks": checks,
+            },
+        )
     except Exception as exc:
         checks["api"] = {"ok": False, "error": str(exc)}
-        return {
-            "status": "error",
-            "ready": False,
-            "service": "instagram",
-            "checks": checks,
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "instagram",
+                "checks": checks,
+            },
+        )
 
 
 @router.get("/account", response_model=AccountProfile, tags=["account"])
