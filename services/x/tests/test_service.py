@@ -438,8 +438,52 @@ def test_delete_post(client, x):
     assert x.calls[0].request.headers["Authorization"].startswith("OAuth ")
 
 
-def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
+def test_health_ready(client, x):
+    x.get(
+        f"{API}/2/users/me",
+        json={"data": {"id": "42", "name": "Test", "username": "test"}},
+    )
+    response = client.get("/health")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["ready"] is True
+    assert body["service"] == "x"
+    assert body["checks"]["config"]["ok"] is True
+    assert body["checks"]["api"]["ok"] is True
+    assert body["checks"]["api"]["user_id"] == "42"
+
+
+def test_health_not_ready_when_config_missing(client, monkeypatch):
+    monkeypatch.setattr(config, "API_KEY", "")
+    monkeypatch.setattr(config, "API_SECRET", "")
+    monkeypatch.setattr(config, "ACCESS_TOKEN", "")
+    monkeypatch.setattr(config, "ACCESS_TOKEN_SECRET", "")
+    response = client.get("/health")
+    assert response.status_code == 503
+    body = response.json()
+    assert body["status"] == "error"
+    assert body["ready"] is False
+    assert body["service"] == "x"
+    assert body["checks"]["config"]["ok"] is False
+    assert "X_API_KEY" in body["checks"]["config"]["missing"]
+
+
+def test_health_not_ready_when_api_fails(client, x):
+    x.get(
+        f"{API}/2/users/me",
+        status=401,
+        json={"title": "Unauthorized", "detail": "Bad token"},
+    )
+    response = client.get("/health")
+    assert response.status_code == 503
+    body = response.json()
+    assert body["status"] == "error"
+    assert body["ready"] is False
+    assert body["service"] == "x"
+    assert body["checks"]["config"]["ok"] is True
+    assert body["checks"]["api"]["ok"] is False
+    assert "401" in body["checks"]["api"]["error"]
 
 
 def test_request_errors_are_reported_before_missing_credentials(client, monkeypatch):

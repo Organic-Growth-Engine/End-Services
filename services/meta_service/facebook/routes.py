@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 
 import config
 from facebook_client import FacebookClient
@@ -32,8 +33,57 @@ Publisher = Annotated[FacebookPublisher, Depends(get_publisher)]
 
 
 @router.get("/health", tags=["service"])
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health() -> JSONResponse:
+    checks: dict[str, object] = {}
+    missing = [
+        name
+        for name, value in (
+            ("FB_PAGE_ACCESS_TOKEN", config.ACCESS_TOKEN),
+            ("FB_PAGE_ID", config.PAGE_ID),
+        )
+        if not value
+    ]
+    checks["config"] = {"ok": not missing, "missing": missing}
+    if missing:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "facebook",
+                "checks": checks,
+            },
+        )
+
+    try:
+        async with FacebookClient(
+            config.ACCESS_TOKEN,
+            config.PAGE_ID,
+            api_version=config.API_VERSION,
+            api_base_url=config.API_BASE_URL,
+        ) as client:
+            page = await client.get_page(fields=("id", "name"))
+        checks["api"] = {"ok": True, "page_id": page.get("id")}
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok",
+                "ready": True,
+                "service": "facebook",
+                "checks": checks,
+            },
+        )
+    except Exception as exc:
+        checks["api"] = {"ok": False, "error": str(exc)}
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "ready": False,
+                "service": "facebook",
+                "checks": checks,
+            },
+        )
 
 
 @router.get("/page", response_model=PageProfile, tags=["page"])
