@@ -1,52 +1,18 @@
-import importlib
-import pkgutil
-from enum import Enum
+import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
+from httpx import Response
 
-from gateway import adapters
+from gateway.metadata_service import generate_metadata
+from gateway.platform import Platform
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
-from gateway.shapes.svc import Svc
+from gateway.shapes.metadata import MetaDataGen, MetaDataPost
 from gateway.shapes.x import XPost
 
 router = APIRouter()
 
-
-def load_adapters() -> dict[str, Svc]:
-    registry = {}
-
-    for adapter in pkgutil.walk_packages(adapters.__path__, f"{adapters.__name__}."):
-        module = importlib.import_module(adapter.name)
-        adapter_name = adapter.name.split(".")[-1]
-
-        if not (hasattr(module, "health") and hasattr(module, "post")):
-            raise NotImplementedError(
-                f"{adapter_name} is missing health or post function"
-            )
-            continue
-
-        registry[adapter_name] = module
-    return registry
-
-
-ADAPTERS: dict[str, Svc] = load_adapters()
-
-
-class Platform(Enum):
-    # Discord = "discord"
-    Instagram = "instagram"
-    X = "x"
-    # Telegram = "telegram"
-    Facebook = "facebook"
-    # Youtube = "youtube"
-
-    @property
-    def adapter(self) -> Svc:
-        try:
-            return ADAPTERS[self.value]
-        except KeyError:
-            raise HTTPException(404, "adapter is missing")
+logger = logging.getLogger(__name__)
 
 
 @router.get("/health/{platform}")
@@ -60,6 +26,34 @@ async def get_platform():
     for platform in Platform.__members__:
         platforms.add(platform)
     return platforms
+
+
+@router.post("/metadata/gen")
+async def metadata_gen_post(
+    data: MetaDataGen,
+    platforms: list[Platform] | None = None,
+):
+    if platforms is None:
+        platforms = [Platform(x.lower()) for x in Platform.__members__]
+    try:
+        ai_resp = await generate_metadata(
+            platforms=platforms,
+            data=data,
+        )
+    except Exception as e:  # noqa BLE001
+        logger.error(e)
+        return Response(status_code=500, json={"status": "fail", "error": str(e)})
+    return ai_resp
+
+
+@router.post("/metadata/post")
+async def metadata_post(data: MetaDataPost):
+    results = {}
+    for platform in data.model_fields_set:
+        results[platform] = Platform(platform.lower()).adapter.post(
+            getattr(data, platform)
+        )
+    return results
 
 
 @router.post("/post/instagram")
