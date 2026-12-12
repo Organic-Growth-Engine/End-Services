@@ -1,4 +1,13 @@
+# For Devs
+
+Install pre-commit
+
+```bash
+pre-commit install
+```
+
 # Directory Structure
+
 ```bash
 .
 ├── bot
