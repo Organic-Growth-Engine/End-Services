@@ -1,11 +1,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-
 import config
 from facebook_client import FacebookError
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from routes import router
 
 

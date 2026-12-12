@@ -1,8 +1,7 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-
 import config
+from fastapi import APIRouter, Depends
 from publisher import XPublisher
 from schemas import AccountProfile, DeleteResult, PostId, PublishRequest, PublishResult
 from x_client import XClient

@@ -3,11 +3,10 @@
 import asyncio
 import logging
 
-from telegram import Bot
-from telegram.error import TelegramError
-
 from config import BOT_TOKEN
 from publisher import TelegramPublisher
+from telegram import Bot
+from telegram.error import TelegramError
 
 logger = logging.getLogger(__name__)
 

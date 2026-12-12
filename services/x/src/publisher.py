@@ -2,9 +2,8 @@ import mimetypes
 import tempfile
 from typing import Any, BinaryIO
 
-import httpx
-
 import config
+import httpx
 from schemas import (
     MediaItem,
     MediaType,

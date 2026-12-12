@@ -10,10 +10,9 @@ import re
 from enum import StrEnum
 from typing import Annotated, Self
 
+import config
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 from twitter_text import extract_urls, parse_tweet
-
-import config
 
 MAX_IMAGES = 4
 ALT_TEXT_LIMIT = 1000

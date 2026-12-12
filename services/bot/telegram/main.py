@@ -3,6 +3,7 @@
 import json
 import logging
 
+from config import BOT_TOKEN, CHAT_IDS, OWNER_USER_ID
 from telegram import Message, Update
 from telegram.constants import ParseMode
 from telegram.ext import (
@@ -12,8 +13,6 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-
-from config import BOT_TOKEN, CHAT_IDS, OWNER_USER_ID
 from worker import broadcast_post
 
 logger = logging.getLogger(__name__)

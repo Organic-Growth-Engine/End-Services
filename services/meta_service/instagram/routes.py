@@ -1,9 +1,8 @@
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-
 import config
+from fastapi import APIRouter, Depends
 from instagram_client import InstagramClient
 from publisher import InstagramPublisher
 from schemas import AccountProfile, PublishingLimit, PublishRequest, PublishResult

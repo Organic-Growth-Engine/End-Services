@@ -1,10 +1,9 @@
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-
 import config
 from facebook_client import FacebookClient
+from fastapi import APIRouter, Depends
 from publisher import FacebookPublisher
 from schemas import DeleteResult, PageProfile, PublishRequest, PublishResult
 

@@ -9,15 +9,14 @@ import base64
 import json
 import time
 
+import config
 import httpx
+import main
 import pytest
 import responses
-from fastapi.testclient import TestClient
-
-import config
-import main
 import routes
 import x_client
+from fastapi.testclient import TestClient
 from publisher import XPublisher
 
 API = "https://api.x.com"
