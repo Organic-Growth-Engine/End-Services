@@ -1,33 +1,18 @@
-import importlib
 import logging
-import pkgutil
 import threading
 
-from gateway import adapters
+from gateway.platform import Platform
 
 logger = logging.getLogger(__name__)
 
 
-def load_adapters():
-    """load and run all adapters"""
+def run_adapter_runner() -> list[threading.Thread]:
     threads = []
-    for adapter in pkgutil.walk_packages(adapters.__path__, f"{adapters.__name__}."):
-        logger.debug(f"discovered adapter: {adapter.name}")
-        module = importlib.import_module(adapter.name)
-
-        if hasattr(module, "runner"):
-            thread = threading.Thread(
-                target=module.runner, name=adapter.name, daemon=True
-            )
-            thread.start()
-            threads.append(thread)
-        else:
-            logger.error(f"{adapter.name} has missing runner function")
+    for platform in list(Platform):
+        thread = threading.Thread(
+            target=platform.adapter.runner, name=platform.name, daemon=True
+        )
+        thread.start()
+        threads.append(thread)
 
     return threads
-
-
-# threads = load_adapters()
-
-# for thread in threads:
-#     thread.join()

@@ -11,3 +11,6 @@ class Svc(ModuleType):
 
     def post(self, data: XPost | IPost | FPost):
         """Post the entity via X service"""
+
+    def runner(self):
+        """Brings the service online"""

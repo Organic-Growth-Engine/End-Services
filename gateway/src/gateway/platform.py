@@ -19,9 +19,13 @@ def load_adapters() -> dict[str, Svc]:
         module = importlib.import_module(adapter.name)
         adapter_name = adapter.name.split(".")[-1]
 
-        if not (hasattr(module, "health") and hasattr(module, "post")):
+        if not (
+            hasattr(module, "health")
+            and hasattr(module, "post")
+            and hasattr(module, "runner")
+        ):
             raise NotImplementedError(
-                f"{adapter_name} is missing health or post function"
+                f"{adapter_name} is missing health, post or runner function"
             )
             continue
 

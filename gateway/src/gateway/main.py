@@ -26,5 +26,5 @@ app.include_router(router)
 
 
 def main():
-    runner.load_adapters()
+    runner.run_adapter_runner()
     uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -46,3 +46,9 @@ x_env = {
 }
 
 telegram_env = {}
+
+for k, v in os.environ.copy().items():
+    facebook_env[k] = v
+    instagram_env[k] = v
+    x_env[k] = v
+    telegram_env[k] = v
