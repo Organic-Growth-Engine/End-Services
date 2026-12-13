@@ -50,6 +50,10 @@ async def metadata_gen_post(
 async def metadata_post(data: MetaDataPost):
     results = {}
     for platform in data.model_fields_set:
+        logger.debug(
+            f"{platform=} \n\n data={data} \n\n attr={getattr(data, platform)}"
+        )
+
         results[platform] = Platform(platform.lower()).adapter.post(
             getattr(data, platform)
         )

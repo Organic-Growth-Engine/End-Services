@@ -11,7 +11,7 @@ URL = "http://127.0.0.1"
 PORT = "8004"
 
 
-def runnerr():
+def runner():
     logger.info("Telegram runner init!")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/bot/telegram"

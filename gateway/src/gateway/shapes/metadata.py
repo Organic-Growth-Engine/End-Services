@@ -15,6 +15,6 @@ class MetaDataGen(BaseModel):
 
 
 class MetaDataPost(BaseModel):
-    X: XPost
-    Instagram: IPost
-    Facebook: FPost
+    X: XPost | None = None
+    Instagram: IPost | None = None
+    Facebook: FPost | None = None

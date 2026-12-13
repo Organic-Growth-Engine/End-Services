@@ -28,9 +28,9 @@ def health():
 
 
 def post(data: XPost):
-    response = get_http_client().post(f"{URL}:{PORT}/publish", json=data)
-    response = response.json()
-    if response.status_code == 200:
+    response = get_http_client().post(f"{URL}:{PORT}/publish", json=data.json())
+    response, status_code = response.json(), response.status_code
+    if status_code == 200:
         response["status"] = "success"
     else:
         response["status"] = "fail"
