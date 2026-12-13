@@ -4,6 +4,7 @@ from pathlib import Path
 
 import gateway
 from gateway.client import get_http_client
+from gateway.config import x_env
 from gateway.shapes.x import XPost
 
 logger = logging.getLogger(__name__)
@@ -15,8 +16,12 @@ PORT = "8001"
 def runner():
     logger.info("X runner init!")
     svc_dir: Path = Path(f"{gateway.__path__[0]}/../../../services/x/src").resolve()
+    logger.debug(f"X runner ran with {x_env=}")
     subprocess.run(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT], check=True, cwd=svc_dir
+        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
+        check=True,
+        cwd=svc_dir,
+        env=x_env,
     )
 
 

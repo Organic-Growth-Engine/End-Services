@@ -6,6 +6,7 @@ from httpx import Response
 
 import gateway
 from gateway.client import get_http_client
+from gateway.config import facebook_env
 from gateway.shapes.facebook import FPost
 
 logger = logging.getLogger(__name__)
@@ -16,11 +17,15 @@ PORT = "8003"
 
 def runner():
     logger.info("Facebook runner init!")
+    logger.debug(f"Facebook runner ran with {facebook_env=}")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/facebook"
     ).resolve()
     subprocess.run(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT], check=True, cwd=svc_dir
+        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
+        check=True,
+        cwd=svc_dir,
+        env=facebook_env,
     )
 
 
