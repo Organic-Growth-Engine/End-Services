@@ -1,11 +1,12 @@
-from types import ModuleType
+from typing import Protocol, runtime_checkable
 
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
 from gateway.shapes.x import XPost
 
 
-class Svc(ModuleType):
+@runtime_checkable
+class Svc(Protocol):
     def health(self):
         """Returns service health"""
 
