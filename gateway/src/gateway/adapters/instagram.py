@@ -15,7 +15,6 @@ PORT = "8002"
 
 def runner():
     logger.info("Instagram runner init!")
-    logger.debug(f"Instagram runner ran with {instagram_env=}")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/instagram"
     ).resolve()

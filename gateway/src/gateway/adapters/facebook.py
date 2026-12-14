@@ -17,7 +17,6 @@ PORT = "8003"
 
 def runner():
     logger.info("Facebook runner init!")
-    logger.debug(f"Facebook runner ran with {facebook_env=}")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/facebook"
     ).resolve()

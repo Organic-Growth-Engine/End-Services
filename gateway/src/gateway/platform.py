@@ -1,4 +1,5 @@
 import importlib
+import logging
 import pkgutil
 from enum import Enum
 
@@ -11,6 +12,8 @@ from gateway.shapes.instagram import IPost
 from gateway.shapes.svc import Svc
 from gateway.shapes.x import XPost
 
+logger = logging.getLogger(__name__)
+
 
 def load_adapters() -> dict[str, Svc]:
     registry: dict[str, Svc] = {}
@@ -20,9 +23,7 @@ def load_adapters() -> dict[str, Svc]:
         adapter_name = adapter.name.split(".")[-1]
 
         if not isinstance(module, Svc):
-            raise NotImplementedError(
-                f"{adapter_name} is missing health, post or runner function"
-            )
+            logger.error(f"{adapter_name} is missing health, post or runner function")
             continue
 
         registry[adapter_name] = module

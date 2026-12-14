@@ -16,7 +16,6 @@ PORT = "8001"
 def runner():
     logger.info("X runner init!")
     svc_dir: Path = Path(f"{gateway.__path__[0]}/../../../services/x/src").resolve()
-    logger.debug(f"X runner ran with {x_env=}")
     subprocess.run(
         ["uv", "run", "uvicorn", "main:app", "--port", PORT],
         check=True,
