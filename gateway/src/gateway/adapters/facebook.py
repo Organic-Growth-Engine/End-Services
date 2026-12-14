@@ -15,14 +15,13 @@ URL = "http://127.0.0.1"
 PORT = "8003"
 
 
-def runner():
+def runner() -> subprocess.Popen:
     logger.info("Facebook runner init!")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/facebook"
     ).resolve()
-    subprocess.run(
+    return subprocess.Popen(
         ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
         cwd=svc_dir,
         env=facebook_env,
     )

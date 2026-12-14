@@ -12,14 +12,13 @@ URL = "http://127.0.0.1"
 PORT = "8004"
 
 
-def _runner():
+def _runner() -> subprocess.Popen:
     logger.info("Telegram runner init!")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/bot/telegram"
     ).resolve()
-    subprocess.run(
+    return subprocess.Popen(
         ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
         cwd=svc_dir,
         env=telegram_env,
     )

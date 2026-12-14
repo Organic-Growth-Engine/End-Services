@@ -13,14 +13,13 @@ URL = "http://127.0.0.1"
 PORT = "8002"
 
 
-def runner():
+def runner() -> subprocess.Popen:
     logger.info("Instagram runner init!")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/instagram"
     ).resolve()
-    subprocess.run(
+    return subprocess.Popen(
         ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
         cwd=svc_dir,
         env=instagram_env,
     )

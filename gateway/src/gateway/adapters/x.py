@@ -13,12 +13,11 @@ URL = "http://127.0.0.1"
 PORT = "8001"
 
 
-def runner():
+def runner() -> subprocess.Popen:
     logger.info("X runner init!")
     svc_dir: Path = Path(f"{gateway.__path__[0]}/../../../services/x/src").resolve()
-    subprocess.run(
+    return subprocess.Popen(
         ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
         cwd=svc_dir,
         env=x_env,
     )
