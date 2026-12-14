@@ -21,7 +21,8 @@ def test_load_adapters_return() -> None:
         assert adapter, isinstance(adapter, Svc)
 
 
-@pytest.fixture(scope="module")
+# TODO: shift this to conftest.py for global access
+@pytest.fixture(scope="session")
 def procs() -> Iterator[list[Popen]]:
     proc_list = [x.adapter.runner() for x in list(Platform)]
     yield proc_list
@@ -41,3 +42,4 @@ def test_adapter_health() -> None:
     """Expects health adapter response contain status field"""
     for platform in list(Platform):
         assert isinstance(platform.adapter.health(), HealthResponse)
+        # TODO: check response both status
