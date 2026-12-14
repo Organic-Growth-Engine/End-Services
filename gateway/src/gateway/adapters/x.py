@@ -5,6 +5,7 @@ from pathlib import Path
 import gateway
 from gateway.client import get_http_client
 from gateway.config import x_env
+from gateway.shapes.svc import HealthResponse
 from gateway.shapes.x import XPost
 
 logger = logging.getLogger(__name__)
@@ -23,11 +24,11 @@ def runner() -> subprocess.Popen:
     )
 
 
-def health():
+def health() -> HealthResponse:
     response = get_http_client().get(f"{URL}:{PORT}/health")
     response = response.json()
     logger.debug(f"health endpoint {response=}")
-    return response
+    return HealthResponse(**response)
 
 
 def post(data: XPost):

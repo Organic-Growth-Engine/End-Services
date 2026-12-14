@@ -5,6 +5,7 @@ from pathlib import Path
 import gateway
 from gateway.client import get_http_client
 from gateway.config import telegram_env
+from gateway.shapes.svc import HealthResponse
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +25,11 @@ def _runner() -> subprocess.Popen:
     )
 
 
-def health():
+def health() -> HealthResponse:
     response = get_http_client().get(f"{URL}:{PORT}health")
-    return response.json()
+    response = response.json()
+    logger.debug(f"health endpoint {response=}")
+    return HealthResponse(**response)
 
 
 def post():
