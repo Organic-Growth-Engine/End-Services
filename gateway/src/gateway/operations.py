@@ -7,7 +7,7 @@ from gateway.metadata_service import generate_metadata
 from gateway.platform import Platform
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
-from gateway.shapes.metadata import MetaDataGen, MetaDataPost
+from gateway.shapes.metadata import MetaDataGen
 from gateway.shapes.x import XPost
 
 router = APIRouter()
@@ -43,21 +43,8 @@ async def metadata_gen_post(
     except Exception as e:  # noqa BLE001
         logger.error(e)
         raise HTTPException(status_code=500, detail={"status": "fail", "error": str(e)})
+    logger.debug(f"{data=}\n\n{list(ai_resp)=}")
     return ai_resp
-
-
-@router.post("/metadata/post")
-async def metadata_post(data: MetaDataPost):
-    results = {}
-    for platform in data.model_fields_set:
-        logger.debug(
-            f"{platform=} \n\n data={data} \n\n attr={getattr(data, platform)}"
-        )
-
-        results[platform] = Platform(platform.lower()).adapter.post(
-            getattr(data, platform)
-        )
-    return results
 
 
 @router.post("/post/instagram")

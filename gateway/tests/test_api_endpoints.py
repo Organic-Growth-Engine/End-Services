@@ -80,9 +80,10 @@ def test_metadata_gen_invalid_input_endpoint(data: dict):
     ],
 )
 def test_metadata_gen_input_endpoint(data: dict, monkeypatch):
-    """Expects valid fields"""
+    """Expects result corresponding to platform"""
 
     async def fake_gen_metadata(data, platforms: list[Platform]):
+        # Note: setting empty dict for test bcz no point type testing of mockdata
         return {p.value.capitalize(): {} for p in platforms}
 
     monkeypatch.setattr("gateway.operations.generate_metadata", fake_gen_metadata)
