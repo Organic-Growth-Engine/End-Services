@@ -29,7 +29,7 @@ def test_platform_health_endpoint():
     """Expects health response of all the platform"""
     for platform in Platform:
         res_platforms = client.get(f"/health/{platform.value}").json()
-        assert HealthResponse.validate(res_platforms)
+        assert HealthResponse.model_validate(res_platforms)
 
 
 def test_platform_endpoint():
