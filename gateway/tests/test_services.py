@@ -38,3 +38,61 @@ def test_platform_endpoint():
     assert isinstance(res_platforms, list)
     platforms = {x.value.capitalize() for x in Platform}
     assert platforms == set(res_platforms)
+
+
+VALID = {
+    "title": "title",
+    "description": "desc",
+    "media_type": "image",
+    "media_url": "https://example.com",
+}
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"data": {}},
+        {"data": {**VALID, "media_type": "smth"}},
+        {"data": {**VALID, "media_type": "image", "media_url": "xyz://xyz/test"}},
+        {"data": {**VALID, "media_type": "image", "media_url": "xyz"}},
+        {"data": {**VALID, "title": ""}},
+        {"data": {**VALID, "description": ""}},
+        {"data": {**VALID, "title": "", "description": ""}},
+    ],
+)
+def test_metadata_gen_invalid_input_endpoint(data: dict):
+    """Expects invalid fields"""
+    resp = client.post("/metadata/gen", json=data)
+    assert resp.status_code == 422, resp.json()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"data": {**VALID}},
+        {"data": {**VALID, "media_type": "video"}},
+        {"data": {**VALID}, "platforms": ["instagram"]},
+        {"data": {**VALID}, "platforms": ["x"]},
+        {"data": {**VALID}, "platforms": ["facebook"]},
+        {"data": {**VALID}, "platforms": ["instagram", "facebook"]},
+        {"data": {**VALID}, "platforms": ["instagram", "facebook", "x"]},
+    ],
+)
+def test_metadata_gen_input_endpoint(data: dict, monkeypatch):
+    """Expects valid fields"""
+
+    async def fake_gen_metadata(data, platforms: list[Platform]):
+        return {p.value.capitalize(): {} for p in platforms}
+
+    monkeypatch.setattr("gateway.operations.generate_metadata", fake_gen_metadata)
+    resp = client.post("/metadata/gen", json=data)
+    assert resp.status_code == 200, resp.json()
+    if not data.get("platforms"):
+        assert resp.json() == {p.value.capitalize(): {} for p in Platform}
+    else:
+        assert resp.json() == {
+            p.value.capitalize(): {}
+            for p in Platform
+            if p.value in data.get("platforms", [])
+        }, resp.json()
