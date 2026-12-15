@@ -35,6 +35,7 @@ def post(data: XPost):
     response = get_http_client().post(
         f"{URL}:{PORT}/publish", json=data.model_dump(mode="json")
     )
+    response.raise_for_status()
     response, status_code = response.json(), response.status_code
     if status_code == 200:
         response["status"] = "success"
