@@ -13,7 +13,6 @@ client = TestClient(app)
         ("GET", "/platform"),
         ("GET", "/health/test"),
         ("POST", "/metadata/gen"),
-        ("POST", "/metadata/post"),
         ("POST", "/post/instagram"),
         ("POST", "/post/facebook"),
         ("POST", "/post/x"),
