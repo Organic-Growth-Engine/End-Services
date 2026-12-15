@@ -1,6 +1,7 @@
 import logging
 
 from fastapi import APIRouter
+from fastapi.exceptions import HTTPException
 from httpx import Response
 
 from gateway.metadata_service import generate_metadata
@@ -33,6 +34,8 @@ async def metadata_gen_post(
     data: MetaDataGen,
     platforms: list[Platform] | None = None,
 ):
+    if "" in (data.title, data.description):
+        raise HTTPException(status_code=422)
     if platforms is None:
         platforms = [Platform(x.lower()) for x in Platform.__members__]
     try:
