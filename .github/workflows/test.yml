@@ -42,4 +42,4 @@ jobs:
         run: uv run pyright
 
       - name: Run test suite
-        run: uv run pytest
+        run: uv run pytest -v
