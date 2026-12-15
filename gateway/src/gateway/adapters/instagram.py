@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 
 import gateway
-from gateway.client import get_http_client
+from gateway.client import forward_post, get_http_client
 from gateway.config import instagram_env
 from gateway.shapes.instagram import IPost
 from gateway.shapes.svc import HealthResponse
@@ -34,14 +34,6 @@ def health() -> HealthResponse:
 
 
 def post(data: IPost):
-    response = get_http_client().post(
-        f"{URL}:{PORT}/publish", json=data.model_dump(mode="json")
-    )
-    response.raise_for_status()
-    response, status_code = response.json(), response.status_code
-    if status_code == 200:
-        response["status"] = "success"
-    else:
-        response["status"] = "fail"
-    logger.debug(f"post endpoint {data=} {response=}")
+    response = forward_post(f"{URL}:{PORT}/publish", data)
+    logger.debug(f"post endpoint {data=} {response.status_code=} {response=}")
     return response

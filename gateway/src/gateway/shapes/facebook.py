@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, model_validator
 
 
 class BaseMediaType(BaseModel):
@@ -36,3 +36,9 @@ class FPost(BaseModel):
     link: str | None
     place_id: str | None
     media: list[StoryVideoType | ReelType | VideoType | ImageType]
+
+    @model_validator(mode="after")
+    def check_media_and_link(self):
+        if self.link and self.media:
+            raise ValueError("Media and link can't coexists")
+        return self

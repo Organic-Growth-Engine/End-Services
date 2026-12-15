@@ -96,3 +96,48 @@ def test_metadata_gen_input_endpoint(data: dict, monkeypatch):
             for p in Platform
             if p.value in data.get("platforms", [])
         }, resp.json()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"data": {}},
+        {"data": {"caption": ""}},
+    ],
+)
+def test_insta_post_invalid(data: dict):
+    """Expects 422 for invalid or missing fields"""
+    response = client.post("/post/instagram", json=data)
+    assert response.status_code == 422, response.json()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"data": {}},
+        {"data": {"caption": ""}},
+    ],
+)
+def text_x_post_invalid(data: dict):
+    """Expects 422 for invalid or missing fields"""
+    response = client.post("/post/x", json=data)
+    assert response.status_code == 422, response.json()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"data": {}},
+        {"data": {"caption": ""}},
+    ],
+)
+def text_facebook_post_invalid(data: dict):
+    """Expects 422 for invalid or missing fields"""
+    response = client.post("/post/facebook", json=data)
+    assert response.status_code == 422, response.json()
+
+
+def test_insta_post_valid(): ...
