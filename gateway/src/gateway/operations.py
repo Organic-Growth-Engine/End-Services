@@ -2,7 +2,6 @@ import logging
 
 from fastapi import APIRouter
 from fastapi.exceptions import HTTPException
-from httpx import Response
 
 from gateway.metadata_service import generate_metadata
 from gateway.platform import Platform
@@ -34,8 +33,6 @@ async def metadata_gen_post(
     data: MetaDataGen,
     platforms: list[Platform] | None = None,
 ):
-    if "" in (data.title, data.description):
-        raise HTTPException(status_code=422)
     if platforms is None:
         platforms = [Platform(x.lower()) for x in Platform.__members__]
     try:
@@ -45,7 +42,7 @@ async def metadata_gen_post(
         )
     except Exception as e:  # noqa BLE001
         logger.error(e)
-        return Response(status_code=500, json={"status": "fail", "error": str(e)})
+        raise HTTPException(status_code=500, detail={"status": "fail", "error": str(e)})
     return ai_resp
 
 
