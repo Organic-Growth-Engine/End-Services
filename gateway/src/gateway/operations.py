@@ -72,4 +72,4 @@ async def x_post(data: XPost):
 
 @router.post("/post/facebook")
 async def facebook_post(data: FPost):
-    return Platform.Instagram.adapter.post(data)
+    return Platform.Facebook.adapter.post(data)

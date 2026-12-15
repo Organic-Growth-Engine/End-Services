@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
@@ -18,3 +18,9 @@ class MetaDataPost(BaseModel):
     X: XPost | None = None
     Instagram: IPost | None = None
     Facebook: FPost | None = None
+
+    @model_validator(mode="after")
+    def check_field(self) -> Self:
+        if not (self.X and self.Instagram and self.Facebook):
+            raise ValueError("Atleast one of the platform data should be supplied")
+        return self
