@@ -8,7 +8,10 @@ from gateway import runner
 from gateway.client import close_http_client
 from gateway.operations import router
 
-logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(name)s  %(message)s")
+logging.basicConfig(
+    level=logging.WARNING, format="%(levelname)s: %(name)s  %(message)s"
+)
+logging.getLogger("gateway").setLevel(logging.DEBUG)
 
 logger = logging.getLogger(__name__)
 

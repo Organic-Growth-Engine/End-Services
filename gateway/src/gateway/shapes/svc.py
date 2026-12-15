@@ -1,5 +1,5 @@
 import subprocess
-from typing import Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 from fastapi import Response
 from pydantic import BaseModel
@@ -10,7 +10,7 @@ from gateway.shapes.x import XPost
 
 
 class HealthResponse(BaseModel):
-    status: str
+    status: Literal["ok", "fail"]
 
 
 @runtime_checkable
