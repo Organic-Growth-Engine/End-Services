@@ -49,6 +49,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: htmlcov/
+          path: gateway/htmlcov/
           if-no-files-found: error
           retention-days: 7
