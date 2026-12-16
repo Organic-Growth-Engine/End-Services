@@ -78,7 +78,9 @@ async def ai_interact[T: BaseModel](
             f"Failed to validate response: {response['message']['content']} Current think level: {think_level.value}, Retrying with Think={next_think_lvl.value}"
         )
         if next_think_lvl == think_level:
-            raise ValueError(e)
+            raise ValueError(
+                f"Failed to validate response at {think_level.value=}"
+            ) from e
         return await ai_interact(platform, chat, shape, next_think_lvl)
 
 

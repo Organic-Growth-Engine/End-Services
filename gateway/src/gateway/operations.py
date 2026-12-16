@@ -44,7 +44,9 @@ async def metadata_gen_post(
         )
     except Exception as e:  # noqa BLE001
         logger.error(e)
-        raise HTTPException(status_code=500, detail={"status": "fail", "error": str(e)})
+        raise HTTPException(
+            status_code=500, detail={"status": "error", "error": str(e)}
+        )
     logger.debug(f"{data=}\n\n{ai_resp=}")
     return ai_resp
 
