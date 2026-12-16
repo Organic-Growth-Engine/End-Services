@@ -2,12 +2,11 @@ import logging
 import subprocess
 from pathlib import Path
 
-from httpx import Response
-
 import gateway
-from gateway.client import get_http_client
+from gateway.client import forward_post, get_http_client
 from gateway.config import facebook_env
 from gateway.shapes.facebook import FPost
+from gateway.shapes.svc import HealthResponse
 
 logger = logging.getLogger(__name__)
 
@@ -15,42 +14,36 @@ URL = "http://127.0.0.1"
 PORT = "8003"
 
 
-def runner():
+def runner() -> subprocess.Popen:
     logger.info("Facebook runner init!")
-    logger.debug(f"Facebook runner ran with {facebook_env=}")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/meta_service/facebook"
     ).resolve()
-    subprocess.run(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
+    return subprocess.Popen(
+        [
+            "uv",
+            "run",
+            "uvicorn",
+            "main:app",
+            "--port",
+            PORT,
+            "--no-access-log",
+            "--log-level",
+            "warning",
+        ],
         cwd=svc_dir,
         env=facebook_env,
     )
 
 
-def health():
+def health() -> HealthResponse:
     response = get_http_client().get(f"{URL}:{PORT}/health")
     response = response.json()
     logger.debug(f"health endpoint {response=}")
-    return response
+    return HealthResponse(**response)
 
 
 def post(data: FPost):
-    if data.media and data.link:
-        return Response(
-            status_code=400,
-            json={
-                "status": "fail",
-                "error": "media and link can't be provided at sametime",
-            },
-        )
-
-    response = get_http_client().post(f"{URL}:{PORT}/publish", json=data.json())
-    response, status_code = response.json(), response.status_code
-    if status_code == 200:
-        response["status"] = "success"
-    else:
-        response["status"] = "fail"
-    logger.debug(f"post endpoint {data=} {response=}")
+    response = forward_post(f"{URL}:{PORT}/publish", data)
+    logger.debug(f"post endpoint {data=} {response.status_code=} {response.body=}")
     return response

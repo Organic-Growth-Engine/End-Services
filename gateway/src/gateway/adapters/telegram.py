@@ -5,6 +5,7 @@ from pathlib import Path
 import gateway
 from gateway.client import get_http_client
 from gateway.config import telegram_env
+from gateway.shapes.svc import HealthResponse
 
 logger = logging.getLogger(__name__)
 
@@ -12,23 +13,33 @@ URL = "http://127.0.0.1"
 PORT = "8004"
 
 
-def runner():
+def _runner() -> subprocess.Popen:
     logger.info("Telegram runner init!")
-    logger.debug(f"Telegram runner ran with {telegram_env=}")
     svc_dir: Path = Path(
         f"{gateway.__path__[0]}/../../../services/bot/telegram"
     ).resolve()
-    subprocess.run(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
-        check=True,
+    return subprocess.Popen(
+        [
+            "uv",
+            "run",
+            "uvicorn",
+            "main:app",
+            "--port",
+            PORT,
+            "--no-access-log",
+            "--log-level",
+            "warning",
+        ],
         cwd=svc_dir,
         env=telegram_env,
     )
 
 
-def health():
+def health() -> HealthResponse:
     response = get_http_client().get(f"{URL}:{PORT}health")
-    return response.json()
+    response = response.json()
+    logger.debug(f"health endpoint {response=}")
+    return HealthResponse(**response)
 
 
 def post():

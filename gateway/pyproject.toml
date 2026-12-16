@@ -55,6 +55,7 @@ dependencies = [
     "pydantic-extra-types==2.11.1",
     "pydantic-settings==2.16.2",
     "pygments==2.21.0",
+    "pyright>=1.1.414",
     "pytest==9.2.0",
     "python-dotenv==1.2.4",
     "python-multipart==0.0.33",
@@ -70,6 +71,7 @@ dependencies = [
     "setuptools==80.10.2",
     "shellingham==1.5.4",
     "starlette==1.10.0",
+    "tool>=0.8.0",
     "truststore==0.10.5",
     "twitter-text>=3.0",
     "twitter-text-parser==3.0.0",
@@ -90,3 +92,8 @@ gateway = "gateway.main:main"
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest-cov>=7.1.0",
+]

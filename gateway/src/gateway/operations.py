@@ -1,13 +1,13 @@
 import logging
 
 from fastapi import APIRouter
-from httpx import Response
+from fastapi.exceptions import HTTPException
 
-from gateway.metadata_service import generate_metadata
+from gateway.metadata_service import ThinkLevel, generate_metadata
 from gateway.platform import Platform
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
-from gateway.shapes.metadata import MetaDataGen, MetaDataPost
+from gateway.shapes.metadata import MetaDataGen
 from gateway.shapes.x import XPost
 
 router = APIRouter()
@@ -32,32 +32,23 @@ async def get_platform():
 async def metadata_gen_post(
     data: MetaDataGen,
     platforms: list[Platform] | None = None,
+    think: ThinkLevel = ThinkLevel.NO,
 ):
     if platforms is None:
         platforms = [Platform(x.lower()) for x in Platform.__members__]
     try:
         ai_resp = await generate_metadata(
             platforms=platforms,
+            think_level=think,
             data=data,
         )
     except Exception as e:  # noqa BLE001
         logger.error(e)
-        return Response(status_code=500, json={"status": "fail", "error": str(e)})
+        raise HTTPException(
+            status_code=500, detail={"status": "error", "error": str(e)}
+        )
+    logger.debug(f"{data=}\n\n{ai_resp=}")
     return ai_resp
-
-
-@router.post("/metadata/post")
-async def metadata_post(data: MetaDataPost):
-    results = {}
-    for platform in data.model_fields_set:
-        logger.debug(
-            f"{platform=} \n\n data={data} \n\n attr={getattr(data, platform)}"
-        )
-
-        results[platform] = Platform(platform.lower()).adapter.post(
-            getattr(data, platform)
-        )
-    return results
 
 
 @router.post("/post/instagram")
@@ -72,4 +63,4 @@ async def x_post(data: XPost):
 
 @router.post("/post/facebook")
 async def facebook_post(data: FPost):
-    return Platform.Instagram.adapter.post(data)
+    return Platform.Facebook.adapter.post(data)
