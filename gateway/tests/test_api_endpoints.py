@@ -1,8 +1,15 @@
+from typing import Literal
+
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from gateway.main import app
 from gateway.platform import Platform
+from gateway.shapes.facebook import FPost
+from gateway.shapes.instagram import ImageType, IPost, UserTag
 from gateway.shapes.svc import HealthResponse
+from gateway.shapes.x import Media, MediaType, XPost
+from pydantic import HttpUrl
 
 client = TestClient(app)
 
@@ -120,7 +127,7 @@ def test_insta_post_invalid(data: dict):
         {"data": {"caption": ""}},
     ],
 )
-def text_x_post_invalid(data: dict):
+def test_x_post_invalid(data: dict):
     """Expects 422 for invalid or missing fields"""
     response = client.post("/post/x", json=data)
     assert response.status_code == 422, response.json()
@@ -134,10 +141,61 @@ def text_x_post_invalid(data: dict):
         {"data": {"caption": ""}},
     ],
 )
-def text_facebook_post_invalid(data: dict):
+def test_facebook_post_invalid(data: dict):
     """Expects 422 for invalid or missing fields"""
     response = client.post("/post/facebook", json=data)
     assert response.status_code == 422, response.json()
 
 
-def test_insta_post_valid(): ...
+@pytest.mark.parametrize("platform", ["instagram", "facebook", "x"])
+def test_post_valid(
+    monkeypatch: pytest.MonkeyPatch, platform: Literal["instagram", "facebook", "x"]
+):
+    data = {
+        "instagram": IPost(
+            caption="test",
+            location_id="loc",
+            collaborators=list("1"),
+            media=[
+                ImageType(
+                    url=HttpUrl("http://google.com"),
+                    user_tags=[UserTag(username="hi", x=0, y=0)],
+                    type="IMAGE",
+                    alt_text="str",
+                )
+            ],
+        ),
+        "facebook": FPost(
+            message="test",
+            link="http://google.com",
+            place_id="place",
+        ),
+        "x": XPost(
+            text="test",
+            media=[
+                Media(
+                    url=HttpUrl("http://google.com"),
+                    type=MediaType.Image,
+                    alt_text="str",
+                )
+            ],
+            made_with_ai=True,
+            paid_partnership=True,
+            allow_url=True,
+        ),
+    }
+
+    def fake_get_client():
+        return httpx.Client(
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(
+                    status_code=500, json={"status": "error", "error": "Bad gateway"}
+                )
+            )
+        )
+
+    monkeypatch.setattr("gateway.client.get_http_client", fake_get_client)
+    response = client.post(
+        f"/post/{platform}", json=data[platform].model_dump(mode="json")
+    )
+    assert response.status_code == 500, response.json()

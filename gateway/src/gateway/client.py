@@ -29,11 +29,11 @@ def forward_post(url: str, data: BaseModel):
     except httpx.HTTPError as error:
         logger.error(error)
         return JSONResponse(
-            status_code=502, content={"status": "error", "errort": str(error)}
+            status_code=502, content={"status": "error", "error": str(error)}
         )
 
     try:
         body = response.json()
     except ValueError:
-        body = {"errord": response.text}
+        body = {"error": response.text}
     return JSONResponse(status_code=response.status_code, content=body)
