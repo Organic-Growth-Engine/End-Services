@@ -32,13 +32,14 @@ async def get_platform():
 async def metadata_gen_post(
     data: MetaDataGen,
     platforms: list[Platform] | None = None,
-    think_level: ThinkLevel = ThinkLevel.NO,
+    think: ThinkLevel = ThinkLevel.NO,
 ):
     if platforms is None:
         platforms = [Platform(x.lower()) for x in Platform.__members__]
     try:
         ai_resp = await generate_metadata(
             platforms=platforms,
+            think_level=think,
             data=data,
         )
     except Exception as e:  # noqa BLE001
