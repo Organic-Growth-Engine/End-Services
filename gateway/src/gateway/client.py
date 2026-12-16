@@ -1,7 +1,6 @@
 import logging
 
 import httpx
-from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -27,10 +26,14 @@ def close_http_client() -> None:
 def forward_post(url: str, data: BaseModel):
     try:
         response = get_http_client().post(url, json=data.model_dump(mode="json"))
-        response.raise_for_status()
-        return JSONResponse(status_code=response.status_code, content=response.json())
-    except HTTPException as error:
+    except httpx.HTTPError as error:
         logger.error(error)
         return JSONResponse(
-            status_code=502, content={"status": "error", "error": str(error)}
+            status_code=502, content={"status": "error", "errort": str(error)}
         )
+
+    try:
+        body = response.json()
+    except ValueError:
+        body = {"errord": response.text}
+    return JSONResponse(status_code=response.status_code, content=body)
