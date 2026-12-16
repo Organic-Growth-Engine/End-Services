@@ -25,7 +25,7 @@ class XPost(BaseModel):
     media: list[Media]
     made_with_ai: bool
     paid_partnership: bool
-    thread: list[Thread]
+    thread: list[Thread] | None = None
     allow_url: bool
     """ TODO: Implement following params later
     "poll": {
