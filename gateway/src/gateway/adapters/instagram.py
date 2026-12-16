@@ -20,7 +20,17 @@ def runner() -> subprocess.Popen:
         f"{gateway.__path__[0]}/../../../services/meta_service/instagram"
     ).resolve()
     return subprocess.Popen(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
+        [
+            "uv",
+            "run",
+            "uvicorn",
+            "main:app",
+            "--port",
+            PORT,
+            "--no-access-log",
+            "--log-level",
+            "warning",
+        ],
         cwd=svc_dir,
         env=instagram_env,
     )
@@ -35,5 +45,5 @@ def health() -> HealthResponse:
 
 def post(data: IPost):
     response = forward_post(f"{URL}:{PORT}/publish", data)
-    logger.debug(f"post endpoint {data=} {response.status_code=} {response=}")
+    logger.debug(f"post endpoint {data=} {response.status_code=} {response.body=}")
     return response

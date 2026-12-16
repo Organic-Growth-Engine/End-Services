@@ -19,7 +19,17 @@ def _runner() -> subprocess.Popen:
         f"{gateway.__path__[0]}/../../../services/bot/telegram"
     ).resolve()
     return subprocess.Popen(
-        ["uv", "run", "uvicorn", "main:app", "--port", PORT],
+        [
+            "uv",
+            "run",
+            "uvicorn",
+            "main:app",
+            "--port",
+            PORT,
+            "--no-access-log",
+            "--log-level",
+            "warning",
+        ],
         cwd=svc_dir,
         env=telegram_env,
     )

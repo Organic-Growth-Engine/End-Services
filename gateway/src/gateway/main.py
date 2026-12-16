@@ -30,4 +30,6 @@ app.include_router(router)
 
 def main():
     runner.run_adapter_runner()
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(
+        app, host="0.0.0.0", port=8000, access_log=False, log_level=logging.WARNING
+    )
