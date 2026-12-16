@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter
 from fastapi.exceptions import HTTPException
 
-from gateway.metadata_service import generate_metadata
+from gateway.metadata_service import ThinkLevel, generate_metadata
 from gateway.platform import Platform
 from gateway.shapes.facebook import FPost
 from gateway.shapes.instagram import IPost
@@ -32,6 +32,7 @@ async def get_platform():
 async def metadata_gen_post(
     data: MetaDataGen,
     platforms: list[Platform] | None = None,
+    think_level: ThinkLevel = ThinkLevel.NO,
 ):
     if platforms is None:
         platforms = [Platform(x.lower()) for x in Platform.__members__]
@@ -43,7 +44,7 @@ async def metadata_gen_post(
     except Exception as e:  # noqa BLE001
         logger.error(e)
         raise HTTPException(status_code=500, detail={"status": "fail", "error": str(e)})
-    logger.debug(f"{data=}\n\n{list(ai_resp)=}")
+    logger.debug(f"{data=}\n\n{ai_resp=}")
     return ai_resp
 
 
